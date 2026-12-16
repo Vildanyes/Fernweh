@@ -1,0 +1,32 @@
+<%- include('partials/kopf') %>
+<section class="schmal abschnitt fliesstext-seite">
+<% if (seite === 'ueber') { %>
+  <p class="dachzeile">Über das Projekt</p>
+  <h1>Reisehefte statt Reiseführer</h1>
+  <div class="stapel" style="margin-top:24px;font-size:20px">
+    <p>Fernweh ist eine Sammlung von Reiseheften: persönliche Berichte von Menschen, die eine Stadt wirklich besucht haben. Jedes Reiseheft erzählt eine Reise – mit den Orten, die man gesehen hat, Fotos und ehrlichen Tipps.</p>
+    <p>Alle Orte erscheinen als Nadeln auf der Weltkarte. Wer später selbst dort war, kann den Ort mit 1 bis 5 Sternen bewerten und einen Kommentar oder Fotos hinzufügen. So entsteht mit der Zeit ein Bild davon, welche Orte sich wirklich lohnen.</p>
+    <p>Damit alles fair und freundlich bleibt, prüft unser Admin-Team jedes öffentliche Reiseheft, bevor es erscheint.</p>
+    <p><a class="knopf dunkel" href="<%= nutzer ? '/heft/neu' : '/registrieren' %>">Mitmachen</a></p>
+  </div>
+<% } else if (seite === 'impressum') { %>
+  <h1>Impressum</h1>
+  <div class="stapel" style="margin-top:24px">
+    <p><strong>Angaben gemäß § 5 DDG</strong></p>
+    <p>[Vor- und Nachname]<br>[Straße und Hausnummer]<br>[PLZ und Ort]</p>
+    <p><strong>Kontakt</strong><br>E-Mail: [E-Mail-Adresse]</p>
+    <p class="leise klein">Platzhalter: Bitte vor der Veröffentlichung mit echten Angaben ersetzen.</p>
+  </div>
+<% } else { %>
+  <h1>Datenschutz</h1>
+  <div class="stapel" style="margin-top:24px">
+    <p><strong>Welche Daten speichern wir?</strong> Für dein Konto: Name, E-Mail-Adresse und ein verschlüsseltes Passwort. Außerdem die Inhalte, die du selbst einstellst: Reisehefte, Orte, Fotos und Bewertungen.</p>
+    <p><strong>Cookies:</strong> Wir verwenden nur ein technisch notwendiges Sitzungs-Cookie, damit du angemeldet bleibst. Es gibt kein Tracking.</p>
+    <p><strong>Karten:</strong> Die Karte wird von OpenStreetMap geladen. Dabei wird deine IP-Adresse an die Server der OpenStreetMap Foundation übermittelt. Für die Adresssuche beim Schreiben eines Reisehefts wird Nominatim (OpenStreetMap) verwendet.</p>
+    <p><strong>Fotos:</strong> Bitte lade nur eigene Fotos hoch, auf denen keine fremden Personen gut erkennbar sind.</p>
+    <p><strong>Löschen:</strong> Du kannst deine Reisehefte und Bewertungen jederzeit selbst löschen.</p>
+    <p class="leise klein">Platzhalter: Bitte vor der Veröffentlichung von einer fachkundigen Person prüfen lassen.</p>
+  </div>
+<% } %>
+</section>
+<%- include('partials/fuss') %>

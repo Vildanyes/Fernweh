@@ -1,0 +1,97 @@
+<%- include('partials/kopf') %>
+<section class="breite" style="padding-top:8px;padding-bottom:40px">
+  <p class="dachzeile">Teile deine Reise!</p>
+  <h1><%= heft ? 'Reiseheft bearbeiten' : 'Neues Reiseheft schreiben' %></h1>
+  <p class="leise" style="margin:14px 0 30px;font-size:20px;max-width:760px">Erzähl von einer Stadt, die du besucht hast. Du musst nicht alles ausfüllen: Ein einziger Abschnitt oder ein einziger Ort reicht schon. Jeden Ort kannst du auf der Karte markieren.</p>
+
+  <% if (heft && heft.admin_notiz && (heft.status === 'aenderung' || heft.status === 'abgelehnt')) { %>
+    <div class="meldung hinweis" style="margin-bottom:22px"><span><strong>Nachricht vom Admin-Team:</strong> <%= heft.admin_notiz %></span></div>
+  <% } %>
+  <% if (fehler.length) { %>
+    <div class="fehlerliste" role="alert" style="margin-bottom:22px"><strong>Bitte prüfe noch Folgendes:</strong><ul><% fehler.forEach((f) => { %><li><%= f %></li><% }) %></ul></div>
+  <% } %>
+
+  <form method="post" action="<%= heft ? '/heft/' + heft.id + '/bearbeiten' : '/heft/neu' %>" enctype="multipart/form-data" id="heft-formular" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <div class="formular-layout">
+      <div class="formular-haupt">
+        <div class="papier innen stapel">
+          <label class="feld">Titel deines Reisehefts<input type="text" name="titel" value="<%= werte.titel %>" maxlength="140" required placeholder="z. B. Drei Tage zwischen Kacheln und Pastéis"></label>
+          <div class="raster-2">
+            <label class="feld">Stadt<input type="text" name="stadt" value="<%= werte.stadt %>" maxlength="80" required placeholder="z. B. Lissabon"></label>
+            <label class="feld">Land<input type="text" name="land" value="<%= werte.land %>" maxlength="80" required placeholder="z. B. Portugal"></label>
+          </div>
+          <label class="feld">Reisezeit <span class="hilfe">optional</span><input type="text" name="reisezeit" value="<%= werte.reisezeit %>" maxlength="60" placeholder="z. B. Mai 2026"></label>
+        </div>
+
+        <details class="abschnitt-box" open style="background:#FFFDF9">
+          <summary style="background:#FBE7A8"><span><span class="titel">Reisebericht</span><span class="hilfe">Deine Geschichte: Wie war die Reise? Was macht die Stadt besonders?</span></span></summary>
+          <div class="inhalt">
+            <label class="feld"><span class="verborgen">Reisebericht</span><textarea name="einleitung" rows="9" maxlength="12000" placeholder="Leere Zeile = neuer Absatz …"><%= werte.einleitung %></textarea></label>
+            <% if (heftFotos.length) { %>
+            <div class="vorschau"><% heftFotos.forEach((f) => { %>
+              <figure><img src="<%= u.bild(f.datei) %>" alt="">
+                <label class="checkbox"><input type="checkbox" name="fotos_loeschen" value="<%= f.id %>">löschen</label>
+                <label class="checkbox"><input type="radio" name="titelbild" value="<%= f.id %>" <%= werte.titelbild_id === f.id ? 'checked' : '' %>>Titelbild</label>
+              </figure>
+            <% }) %></div>
+            <% } %>
+            <label class="foto-upload">📷 Allgemeine Fotos <span class="hilfe klein" style="font-weight:400">(max. 10 · das erste wird Titelbild, wenn du keins wählst)</span><input type="file" name="heft_fotos" accept="image/jpeg,image/png,image/webp" multiple data-vorschau></label>
+            <div class="vorschau" aria-live="polite"></div>
+          </div>
+        </details>
+
+        <div class="papier innen stapel" style="background:#F3EAF8">
+          <div>
+            <h2 style="font-size:28px">Besuchte Orte</h2>
+            <p class="leise" style="margin-top:6px">Sehenswürdigkeiten, Museen, Cafés, Unterkünfte … Jeder Ort bekommt eine Nadel auf der Karte und kann von anderen bewertet werden.</p>
+          </div>
+          <p class="klein" data-karten-hinweis style="font-weight:700">Klicke bei einem Ort auf „Auf der Karte wählen“ und dann in die Karte. Nadeln kannst du verschieben.</p>
+          <%- include('partials/karte', { id: 'formkarte', punkte: [], klasse: 'formular', modus: 'auswahl' }) %>
+          <div class="stapel" data-orte-liste>
+            <% orte.forEach((o) => { %><%- include('partials/ort-block', { o, kategorien, werte }) %><% }) %>
+          </div>
+          <button type="button" class="knopf dunkel" data-ort-hinzufuegen style="align-self:flex-start">+ Ort hinzufügen</button>
+        </div>
+
+        <% [['kultur', 'Kultur', 'Traditionen, Musik, Feste, Alltag', 'Was sollte man über die Menschen hier wissen?', '#E3D7F1'], ['geschichte', 'Geschichte', 'Wichtige Ereignisse kurz erklärt', 'Ein kurzer Blick in die Vergangenheit …', '#FBE7A8'], ['kueche', 'Lokale Küche', 'Typische Gerichte und wo man sie isst', 'z. B. Bacalhau, Bifana …', '#F7C9B6']].forEach(([feld, t, h, ph, farbe]) => { %>
+        <details class="abschnitt-box" <%= werte[feld] ? 'open' : '' %>>
+          <summary style="background:<%= farbe %>"><span><span class="titel"><%= t %></span><span class="hilfe"><%= h %></span></span></summary>
+          <div class="inhalt"><label class="feld"><span class="verborgen"><%= t %></span><textarea name="<%= feld %>" rows="5" maxlength="6000" placeholder="<%= ph %>"><%= werte[feld] %></textarea></label></div>
+        </details>
+        <% }) %>
+      </div>
+
+      <aside class="formular-seite">
+        <fieldset class="papier innen stapel" style="margin:0;gap:12px">
+          <legend style="float:left;padding:0;font-weight:800;font-size:24px;margin-bottom:4px">Wer darf es sehen?</legend>
+          <% [['oeffentlich', 'Öffentlich', 'Alle sehen es auf der Karte und der Ortsseite. Wird vorher von einem Admin geprüft.'], ['privat', 'Nur für mich', 'Zum Beispiel als Reiseplanung oder Tagebuch. Keine Prüfung nötig.'], ['personen', 'Bestimmte Personen', 'Nur eingeladene Personen sehen es. Wird vorher geprüft.']].forEach(([id, t, txt]) => { %>
+          <label class="sicht-option"><input type="radio" name="sichtbarkeit" value="<%= id %>" <%= werte.sichtbarkeit === id ? 'checked' : '' %> data-sicht><span><strong style="display:block;font-size:18px"><%= t %></strong><span class="leise klein"><%= txt %></span></span></label>
+          <% }) %>
+          <label class="feld" data-personen <%= werte.sichtbarkeit === 'personen' ? '' : 'hidden' %>>Personen einladen <span class="hilfe">E-Mail-Adressen oder Namen, mit Komma getrennt. Die Personen brauchen ein Fernweh-Konto.</span>
+            <textarea name="personen" rows="2"><%= werte.personen %></textarea></label>
+        </fieldset>
+
+        <div class="papier innen stapel" style="gap:14px">
+          <h2 style="font-size:24px">Speichern</h2>
+          <button class="knopf" type="submit" name="aktion" value="entwurf">Als Entwurf speichern</button>
+          <button class="knopf dunkel" type="submit" name="aktion" value="einreichen" data-haupt-knopf><%= werte.sichtbarkeit === 'privat' ? 'Speichern' : 'Zur Prüfung einreichen' %></button>
+          <% if (heft && heft.status === 'freigegeben' && heft.sichtbarkeit !== 'privat') { %><p class="klein leise">Hinweis: Nach Änderungen wird dein Reiseheft erneut geprüft. Bewertungen bleiben erhalten.</p><% } %>
+        </div>
+
+        <div class="papier innen" style="background:#CDE8DA;box-shadow:none">
+          <h2 style="font-size:22px;margin-bottom:12px">So geht es weiter</h2>
+          <ol style="margin:0;padding-left:22px;font-size:17px" class="stapel">
+            <li>Du schreibst dein Reiseheft und markierst die Orte.</li>
+            <li>Du wählst, wer es sehen darf.</li>
+            <li>Öffentlich oder geteilt: Ein Admin prüft Texte und Fotos.</li>
+            <li>Nach der Freigabe erscheinen deine Orte auf der Karte und andere können sie bewerten.</li>
+          </ol>
+        </div>
+        <p class="gestrichelt klein leise" style="padding:18px">Lade nur Fotos hoch, die du selbst gemacht hast. Fremde Personen sollten nicht gut erkennbar sein. Mehr in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+      </aside>
+    </div>
+  </form>
+  <template id="ort-vorlage"><%- include('partials/ort-block', { o: { schluessel: '__S__', name: '', kategorie: 'sehens', text: '', adresse: '', lat: null, lng: null, besucht_am: '', fotos: [] }, kategorien, werte }) %></template>
+</section>
+<%- include('partials/fuss') %>

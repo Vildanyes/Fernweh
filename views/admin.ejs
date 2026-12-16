@@ -1,0 +1,87 @@
+<%- include('partials/kopf') %>
+<section class="breite abschnitt">
+  <p class="dachzeile">Admin-Bereich</p>
+  <h1>
+    <% if (tab === 'pruefung') { %>Eingereichte Reisehefte<% } else if (tab === 'nutzer') { %>Nutzer<% } else { %>Bewertungen<% } %>
+  </h1>
+  <nav class="tabs admin-nav" aria-label="Admin-Navigation">
+    <a href="/admin" aria-current="<%= tab === 'pruefung' %>">Prüfung<% if (offeneFreigaben) { %> (<%= offeneFreigaben %>)<% } %></a>
+    <a href="/admin/bewertungen" aria-current="<%= tab === 'bewertungen' %>">Bewertungen</a>
+    <a href="/admin/nutzer" aria-current="<%= tab === 'nutzer' %>">Nutzer</a>
+  </nav>
+
+  <% if (tab === 'pruefung') { %>
+    <p class="leise" style="margin-bottom:24px;max-width:760px">Prüfe Texte und Fotos von öffentlichen und geteilten Reiseheften, bevor andere sie sehen. Private Reisehefte erscheinen hier nicht. Öffne ein Reiseheft, um es zu lesen und zu entscheiden.</p>
+    <% if (offen.length) { %>
+    <div class="raster">
+      <% offen.forEach((h) => { %>
+      <div class="papier kachel">
+        <a class="kachel-bild" href="/heft/<%= h.id %>#pruefung"><% if (h.bild) { %><img src="<%= u.bild(h.bild.datei) %>" alt=""><% } else { %><%- include('partials/platzhalter-bild', { name: h.stadt }) %><% } %></a>
+        <div class="kachel-text">
+          <span class="etikett" style="align-self:flex-start;background:<%= h.statusInfo.farbe %>"><%= h.statusInfo.label %></span>
+          <span class="kachel-titel"><%= h.titel %></span>
+          <span class="leise klein"><%= h.stadt %>, <%= h.land %> · von <%= h.autor %></span>
+          <span class="klein"><%= h.orte_anzahl %> Orte · <%= h.fotos_anzahl %> Fotos · Sichtbarkeit: <%= h.sichtInfo.label %><% if (h.sichtbarkeit === 'personen') { %> (<%= h.personen_anzahl %>)<% } %></span>
+          <span class="klein leise">Eingereicht am <%= u.datum(h.eingereicht_am) %></span>
+          <a class="knopf dunkel klein" style="margin-top:8px;align-self:flex-start" href="/heft/<%= h.id %>#pruefung">Prüfen</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %><p class="gestrichelt">Alles erledigt – keine offenen Prüfungen. ☕</p><% } %>
+
+    <% if (erledigt.length) { %>
+    <h2 style="margin:48px 0 16px;font-size:28px">Zuletzt bearbeitet</h2>
+    <div class="papier innen" style="overflow-x:auto">
+      <table class="tabelle">
+        <thead><tr><th>Reiseheft</th><th>Autor</th><th>Status</th><th>Kommentar</th></tr></thead>
+        <tbody><% erledigt.forEach((h) => { %>
+          <tr><td><a href="/heft/<%= h.id %>"><%= h.titel %></a><br><span class="leise klein"><%= h.stadt %></span></td><td><%= h.autor %></td><td><span class="etikett" style="background:<%= h.statusInfo.farbe %>"><%= h.statusInfo.label %></span></td><td class="leise"><%= h.admin_notiz %></td></tr>
+        <% }) %></tbody>
+      </table>
+    </div>
+    <% } %>
+  <% } %>
+
+  <% if (tab === 'nutzer') { %>
+    <div class="papier innen" style="overflow-x:auto">
+      <table class="tabelle">
+        <thead><tr><th>Name</th><th>E-Mail</th><th>Dabei seit</th><th>Reisehefte</th><th>Bewertungen</th><th>Rolle</th></tr></thead>
+        <tbody><% nutzerListe.forEach((n) => { %>
+          <tr>
+            <td><a href="/nutzer/<%= n.id %>"><%= n.name %></a></td><td><%= n.email %></td><td><%= u.datum(n.erstellt) %></td><td><%= n.hefte %></td><td><%= n.bewertungen %></td>
+            <td>
+              <% if (n.id === nutzer.id) { %><span class="etikett">Admin (du)</span><% } else { %>
+              <form method="post" action="/admin/nutzer/<%= n.id %>/rolle" class="reihe" style="gap:8px">
+                <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                <label class="verborgen" for="rolle-<%= n.id %>">Rolle</label>
+                <select id="rolle-<%= n.id %>" name="rolle" style="width:auto;padding:6px 10px;font-size:15px"><option value="nutzer" <%= n.rolle === 'nutzer' ? 'selected' : '' %>>Nutzer</option><option value="admin" <%= n.rolle === 'admin' ? 'selected' : '' %>>Admin</option></select>
+                <button class="knopf klein" type="submit">Ändern</button>
+              </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %></tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <% if (tab === 'bewertungen') { %>
+    <p class="leise" style="margin-bottom:20px">Die neuesten 100 Bewertungen. Unpassende Bewertungen kannst du hier löschen.</p>
+    <% if (bewertungen.length) { %>
+    <div class="papier innen" style="overflow-x:auto">
+      <table class="tabelle">
+        <thead><tr><th>Ort</th><th>Von</th><th>Sterne</th><th>Text</th><th></th></tr></thead>
+        <tbody><% bewertungen.forEach((b) => { %>
+          <tr>
+            <td><a href="/ort/<%= b.ort_id %>"><%= b.ort_name %></a><br><span class="leise klein"><%= b.stadt %> · <%= u.datum(b.erstellt) %></span></td>
+            <td><%= b.autor %></td><td><%- include('partials/sterne', { wert: b.sterne }) %></td><td class="leise"><%= u.kuerze(b.text, 160) %></td>
+            <td><form method="post" action="/bewertung/<%= b.id %>/loeschen" data-bestaetigen="Diese Bewertung löschen?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><input type="hidden" name="zurueck" value="/admin/bewertungen"><button class="knopf klein gefahr" type="submit">Löschen</button></form></td>
+          </tr>
+        <% }) %></tbody>
+      </table>
+    </div>
+    <% } else { %><p class="gestrichelt">Noch keine Bewertungen.</p><% } %>
+  <% } %>
+</section>
+<%- include('partials/fuss') %>

@@ -1,0 +1,28 @@
+{
+  "name": "fernweh",
+  "version": "1.0.0",
+  "description": "Fernweh – Reisehefte aus aller Welt",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js",
+    "admin": "node src/cli.js admin",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "leaflet": "^1.9.4",
+    "multer": "^2.5.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

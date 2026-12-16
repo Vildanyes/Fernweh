@@ -1,0 +1,40 @@
+<%- include('partials/kopf') %>
+<section class="breite abschnitt">
+  <div class="reihe" style="justify-content:space-between;align-items:flex-end">
+    <div><p class="dachzeile">Hallo, <%= nutzer.name %>!</p><h1>Meine Reisehefte</h1></div>
+    <a class="knopf dunkel" href="/heft/neu">+ Neues Reiseheft</a>
+  </div>
+  <% if (hefte.length) { %>
+  <div class="raster" style="margin-top:32px">
+    <% hefte.forEach((h) => { %>
+    <div class="papier kachel">
+      <a class="kachel-bild" href="/heft/<%= h.id %>"><% if (h.bild) { %><img src="<%= u.bild(h.bild.datei) %>" alt=""><% } else { %><%- include('partials/platzhalter-bild', { name: h.stadt }) %><% } %></a>
+      <div class="kachel-text">
+        <span class="reihe" style="gap:8px"><span class="etikett" style="background:<%= h.statusInfo.farbe %>"><%= h.statusInfo.label %></span><span class="etikett"><%= u.SICHTBARKEIT[h.sichtbarkeit].label %></span></span>
+        <a class="kachel-titel" href="/heft/<%= h.id %>" style="text-decoration:none"><%= h.titel %></a>
+        <span class="leise klein"><%= h.stadt %>, <%= h.land %> · <%= h.orte_anzahl %> Orte · <%= h.bewertungen_anzahl %> Bewertungen</span>
+        <% if (h.admin_notiz && (h.status === 'aenderung' || h.status === 'abgelehnt')) { %><span class="klein" style="background:#FBE7A8;padding:8px 10px;border-radius:10px"><strong>Admin:</strong> <%= h.admin_notiz %></span><% } %>
+        <span class="reihe" style="margin-top:8px"><a class="knopf klein" href="/heft/<%= h.id %>/bearbeiten">Bearbeiten</a><a class="knopf klein" href="/heft/<%= h.id %>">Ansehen</a></span>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <div class="gestrichelt" style="margin-top:32px"><h2 style="font-size:28px">Noch kein Reiseheft</h2><p class="leise" style="margin:10px 0 18px">Wo warst du zuletzt? Schreib darüber – ein Ort oder ein Absatz reicht für den Anfang.</p><a class="knopf dunkel" href="/heft/neu">Erstes Reiseheft schreiben</a></div>
+  <% } %>
+
+  <% if (geteilt.length) { %>
+  <h2 style="margin:56px 0 18px">Mit mir geteilt</h2>
+  <ul class="stapel" style="list-style:none;padding:0;margin:0"><% geteilt.forEach((h) => { %>
+    <li><a href="/heft/<%= h.id %>" style="font-weight:800;font-size:20px"><%= h.titel %></a> <span class="leise">· <%= h.stadt %> · von <%= h.autor %></span></li>
+  <% }) %></ul>
+  <% } %>
+
+  <% if (bewertungen.length) { %>
+  <h2 style="margin:56px 0 18px">Meine Bewertungen</h2>
+  <div class="papier innen"><% bewertungen.forEach((b) => { %>
+    <div class="bewertung"><span class="reihe" style="justify-content:space-between"><a href="/ort/<%= b.ort_id %>" style="font-weight:800"><%= b.ort_name %></a><span class="leise klein"><%= b.stadt %> · <%= u.datum(b.aktualisiert) %></span></span><%- include('partials/sterne', { wert: b.sterne }) %><% if (b.text) { %><p class="leise"><%= u.kuerze(b.text, 200) %></p><% } %></div>
+  <% }) %></div>
+  <% } %>
+</section>
+<%- include('partials/fuss') %>

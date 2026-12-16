@@ -1,0 +1,58 @@
+<%- include('partials/kopf') %>
+<section class="breite" style="padding-top:12px">
+  <nav aria-label="Brotkrumen" class="leise" style="font-weight:700;display:flex;gap:8px;flex-wrap:wrap">
+    <a href="/#karte">Weltkarte</a><span aria-hidden="true">›</span><a href="/suche?q=<%= encodeURIComponent(land) %>"><%= land %></a><span aria-hidden="true">›</span><span style="color:var(--tinte)"><%= stadt %></span>
+  </nav>
+  <div class="reihe" style="margin-top:24px;gap:40px;align-items:flex-start">
+    <div style="flex:1 1 460px;min-width:0">
+      <p class="dachzeile">Willkommen in</p>
+      <h1 style="font-size:clamp(48px,6vw,80px)"><%= stadt %></h1>
+      <p class="leise" style="font-weight:700;font-size:20px;margin-top:8px"><%= land %> · <%= hefte.length %> <%= hefte.length === 1 ? 'Reiseheft' : 'Reisehefte' %> · <%= alleOrte.length %> Orte</p>
+      <% if (hefte[0].einleitung) { %><p class="leise" style="margin-top:20px;font-size:20px;line-height:1.65"><%= u.kuerze(hefte[0].einleitung, 380) %></p>
+      <p class="klein" style="margin-top:8px">Aus dem Reiseheft von <a href="/nutzer/<%= hefte[0].nutzer_id %>"><%= hefte[0].autor %></a></p><% } %>
+      <div class="reihe" style="margin-top:26px">
+        <a class="knopf dunkel" href="/heft/neu?stadt=<%= encodeURIComponent(stadt) %>&land=<%= encodeURIComponent(land) %>">Eigenes Reiseheft zu <%= stadt %></a>
+        <a class="knopf" href="#orte">Orte ansehen</a>
+      </div>
+    </div>
+    <div style="flex:1 1 420px;min-width:0"><%- include('partials/karte', { id: 'stadtkarte', punkte: karte, klasse: 'klein', modus: 'orte' }) %></div>
+  </div>
+</section>
+
+<% if (wissen.some((w) => w.eintraege.length)) { %>
+<section class="breite abschnitt">
+  <div class="papier innen">
+    <h2>Kultur, Geschichte &amp; Küche</h2>
+    <p class="leise" style="margin:6px 0 24px">Was Reisende über <%= stadt %> und die Menschen hier erzählen.</p>
+    <div class="wissen">
+      <% const info = { kultur: ['Kultur', '#E3D7F1'], geschichte: ['Geschichte', '#FBE7A8'], kueche: ['Lokale Küche', '#F7C9B6'] }; %>
+      <% wissen.filter((w) => w.eintraege.length).forEach((w) => { %>
+        <div style="background:<%= info[w.feld][1] %>">
+          <h3 style="margin-bottom:10px"><%= info[w.feld][0] %></h3>
+          <% w.eintraege.forEach((e, i) => { %>
+            <p style="font-size:17px;<%= i ? 'margin-top:14px;padding-top:14px;border-top:1.5px dashed #1E2433' : '' %>"><%= u.kuerze(e.text, 420) %></p>
+            <p class="klein" style="margin-top:6px">— <a href="/heft/<%= e.heftId %>"><%= e.autor %></a></p>
+          <% }) %>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section id="orte" class="breite abschnitt">
+  <h2 style="margin-bottom:20px">Orte in <%= stadt %></h2>
+  <% if (kategorien.length) { %>
+  <nav class="tabs" aria-label="Kategorien">
+    <% kategorien.forEach((k) => { %><a href="?kategorie=<%= k.id %>#orte" aria-current="<%= k.id === aktiveKategorie ? 'true' : 'false' %>"><%= k.mehrzahl %> (<%= k.orte.length %>)</a><% }) %>
+  </nav>
+  <p class="leise" style="font-style:italic;margin-bottom:24px">Sortiert nach den Bewertungen der Community.</p>
+  <div class="raster"><% kategorien.find((k) => k.id === aktiveKategorie).orte.forEach((o) => { %><%- include('partials/ort-kachel', { o }) %><% }) %></div>
+  <% } else { %><p class="gestrichelt">In den Reiseheften zu <%= stadt %> gibt es noch keine einzelnen Orte.</p><% } %>
+</section>
+
+<section class="breite abschnitt">
+  <h2 style="margin-bottom:24px">Reisehefte zu <%= stadt %></h2>
+  <div class="raster"><% hefte.forEach((h) => { %><%- include('partials/heft-kachel', { h }) %><% }) %></div>
+</section>
+<%- include('partials/fuss') %>

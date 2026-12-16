@@ -1,0 +1,18 @@
+<%- include('partials/kopf') %>
+<section class="schmal abschnitt">
+  <h1>Mein Profil</h1>
+  <p class="leise" style="margin:10px 0 26px">Angemeldet als <%= nutzer.email %><% if (nutzer.rolle === 'admin') { %> · Admin<% } %> · <a href="/nutzer/<%= nutzer.id %>">Öffentliches Profil ansehen</a></p>
+  <% if (fehler) { %><div class="meldung fehler" role="alert" style="margin-bottom:18px"><%= fehler %></div><% } %>
+  <form method="post" action="/profil" class="papier innen stapel">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <label class="feld">Name<input type="text" name="name" value="<%= werte.name %>" required minlength="2" maxlength="40"></label>
+    <label class="feld">Über mich <span class="hilfe">optional, erscheint auf deinem öffentlichen Profil</span><textarea name="ueber_mich" rows="4" maxlength="600"><%= werte.ueber_mich %></textarea></label>
+    <h2 style="font-size:24px;margin-top:10px">Passwort ändern</h2>
+    <div class="raster-2">
+      <label class="feld">Aktuelles Passwort<input type="password" name="passwort_alt" autocomplete="current-password"></label>
+      <label class="feld">Neues Passwort<input type="password" name="passwort_neu" minlength="8" autocomplete="new-password"></label>
+    </div>
+    <button class="knopf dunkel" type="submit" style="align-self:flex-start">Speichern</button>
+  </form>
+</section>
+<%- include('partials/fuss') %>

@@ -1,0 +1,6 @@
+<%# Leaflet-Karte. Erwartet: punkte (Array), id, klasse, modus %>
+<div class="karte-rahmen">
+  <div id="<%= id %>" class="karte <%= typeof klasse !== 'undefined' ? klasse : '' %>" data-karte="<%= typeof modus !== 'undefined' ? modus : 'orte' %>" data-punkte-id="<%= id %>-daten" role="region" aria-label="Karte"></div>
+  <% if (!punkte.length && (typeof modus === 'undefined' || modus !== 'auswahl')) { %><div class="karte-leer"><span class="papier innen">Noch keine Orte mit Kartenposition. Schreib das erste Reiseheft!</span></div><% } %>
+</div>
+<script type="application/json" id="<%= id %>-daten"><%- u.json(punkte) %></script>

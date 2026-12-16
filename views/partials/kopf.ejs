@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= typeof titel !== 'undefined' ? titel : 'Fernweh' %></title>
+<meta name="description" content="Fernweh – Reisehefte aus aller Welt. Entdecke Orte auf der Karte, lies Reiseberichte und bewerte, was du selbst besucht hast.">
+<link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<a class="verborgen" href="#inhalt">Zum Inhalt springen</a>
+<header class="breite kopf">
+  <a href="/" class="logo" aria-label="Fernweh – zur Startseite">
+    <img src="/static/img/logo.svg" width="44" height="44" alt="">
+    <span>Fernweh</span>
+  </a>
+  <nav class="hauptnav" aria-label="Hauptnavigation">
+    <a href="/#karte">Karte</a>
+    <a href="/#ziele">Beliebte Ziele</a>
+    <a href="/#hefte">Reisehefte</a>
+    <% if (nutzer) { %>
+      <a href="/heft/neu" <%- pfad === '/heft/neu' ? 'aria-current="page"' : '' %>>Reiseheft schreiben</a>
+      <a href="/meine-hefte" <%- pfad === '/meine-hefte' ? 'aria-current="page"' : '' %>>Meine Reisehefte</a>
+      <% if (nutzer.rolle === 'admin') { %><a href="/admin">Admin<% if (offeneFreigaben) { %><span class="zaehler" aria-label="<%= offeneFreigaben %> offene Prüfungen"><%= offeneFreigaben %></span><% } %></a><% } %>
+    <% } else { %>
+      <a href="/ueber" <%- pfad === '/ueber' ? 'aria-current="page"' : '' %>>Über das Projekt</a>
+    <% } %>
+  </nav>
+  <div class="kopf-aktionen">
+    <% if (nutzer) { %>
+      <a href="/profil" class="reihe" style="text-decoration:none;font-weight:700;gap:8px"><span class="avatar" aria-hidden="true"><%= nutzer.name.charAt(0).toUpperCase() %></span><%= nutzer.name %></a>
+      <form method="post" action="/abmelden" class="inline"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="knopf klein" type="submit">Abmelden</button></form>
+    <% } else { %>
+      <a class="knopf" href="/anmelden">Anmelden</a>
+      <a class="knopf dunkel" href="/registrieren">Registrieren</a>
+    <% } %>
+  </div>
+</header>
+<% if (meldung) { %>
+<div class="breite"><div class="meldung <%= meldung.typ %>" role="status"><%= meldung.text %></div></div>
+<% } %>
+<main id="inhalt">

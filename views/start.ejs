@@ -1,0 +1,85 @@
+<%- include('partials/kopf') %>
+<section class="breite held">
+  <div class="held-text">
+    <p class="dachzeile">Hallo, Weltenbummler!</p>
+    <h1>Wohin geht deine nächste <span class="textmarker">Reise?</span></h1>
+    <p class="leise" style="margin-top:22px;font-size:20px;max-width:540px">Lies Reisehefte von Menschen, die schon dort waren. Entdecke ihre Lieblingsorte auf der Karte, bewerte, was du selbst besucht hast – und schreib dein eigenes Reiseheft.</p>
+    <form class="suchfeld" action="/suche" method="get" role="search">
+      <label for="suche" class="verborgen">Land, Stadt oder Ort suchen</label>
+      <input id="suche" type="search" name="q" placeholder="Land, Stadt oder Ort suchen …" required minlength="2">
+      <button class="knopf dunkel" type="submit">Entdecken</button>
+    </form>
+    <div class="statistik">
+      <span><strong><%= zahlen.hefte %></strong>Reisehefte</span>
+      <span><strong><%= zahlen.orte %></strong>Orte</span>
+      <span><strong><%= zahlen.bewertungen %></strong>Bewertungen</span>
+    </div>
+  </div>
+  <div class="held-bild">
+    <svg viewBox="0 0 420 380" style="width:100%;max-width:440px;height:auto" aria-hidden="true">
+      <circle cx="330" cy="70" r="40" fill="#FBE7A8" stroke="#1E2433" stroke-width="2.5"/>
+      <g stroke="#1E2433" stroke-width="2.5" stroke-linecap="round"><path d="M330 12 v-8"/><path d="M378 30 l7 -6"/><path d="M390 75 h9"/><path d="M282 30 l-7 -6"/></g>
+      <path d="M40 120 q10 -26 36 -18 q12 -22 38 -8 q26 -4 26 20 q0 16 -18 18 h-70 q-20 0 -12 -12 z" fill="#FFFDF9" stroke="#1E2433" stroke-width="2.5"/>
+      <path d="M260 250 q8 -20 30 -14 q12 -18 32 -6 q22 -2 22 16 q0 14 -16 14 h-58 q-16 0 -10 -10 z" fill="#FFFDF9" stroke="#1E2433" stroke-width="2.5"/>
+      <path d="M175 70 C110 70 95 150 140 195 L165 225 L195 225 L220 195 C265 150 245 70 175 70 Z" fill="#F7C9B6" stroke="#1E2433" stroke-width="2.5"/>
+      <path d="M175 70 C150 90 145 170 165 225 M175 70 C200 90 205 170 195 225" fill="none" stroke="#1E2433" stroke-width="2"/>
+      <path d="M118 150 q57 18 114 0" fill="none" stroke="#1E2433" stroke-width="2" stroke-dasharray="6 6"/>
+      <path d="M165 225 L168 252 M195 225 L192 252" stroke="#1E2433" stroke-width="2"/>
+      <rect x="160" y="252" width="40" height="30" rx="5" fill="#CDE8DA" stroke="#1E2433" stroke-width="2.5"/>
+      <path d="M30 330 C110 300 160 360 250 320 S 370 300 400 330" fill="none" stroke="#1E2433" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <g transform="translate(330 300) rotate(-12)"><path d="M0 0 L40 -6 L48 -2 L40 2 Z" fill="#CFE3F3" stroke="#1E2433" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 -3 L10 -18 L18 -18 L28 -4 M18 0 L12 12 L20 12 L28 1" fill="#CFE3F3" stroke="#1E2433" stroke-width="2.2" stroke-linejoin="round"/></g>
+    </svg>
+  </div>
+</section>
+
+<section id="karte" class="breite abschnitt">
+  <div class="reihe" style="justify-content:space-between;align-items:flex-end;margin-bottom:20px">
+    <div>
+      <h2>Die Weltkarte</h2>
+      <p class="leise" style="margin-top:6px">Jede Nadel ist ein Ort aus einem Reiseheft. Klick drauf, um mehr zu erfahren.</p>
+    </div>
+  </div>
+  <%- include('partials/karte', { id: 'weltkarte', punkte: karte, modus: 'orte' }) %>
+  <div class="legende" aria-label="Legende">
+    <% for (const [id, k] of Object.entries(u.KATEGORIEN)) { %><span><i style="background:<%= k.farbe %>"></i><%= k.mehrzahl %></span><% } %>
+  </div>
+</section>
+
+<section id="ziele" class="breite abschnitt">
+  <h2>Beliebte Ziele</h2>
+  <p class="leise" style="margin:8px 0 28px">Städte mit den meisten Reiseheften.</p>
+  <% if (staedte.length) { %>
+  <div class="raster eng">
+    <% staedte.forEach((s) => { %>
+    <a class="papier kachel" href="/stadt/<%= s.slug %>">
+      <div class="kachel-bild" style="height:130px"><%- include('partials/platzhalter-bild', { name: s.stadt }) %></div>
+      <div class="kachel-text">
+        <span class="kachel-titel"><%= s.stadt %></span>
+        <span class="leise klein"><%= s.land %> · <%= s.hefte %> <%= s.hefte === 1 ? 'Reiseheft' : 'Reisehefte' %> · <%= s.orte %> Orte</span>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+  <% } else { %>
+  <p class="gestrichelt">Noch keine Ziele. Sei die erste Person, die ein Reiseheft schreibt!</p>
+  <% } %>
+</section>
+
+<section id="hefte" class="breite abschnitt">
+  <h2>Neue Reisehefte</h2>
+  <p class="leise" style="margin:8px 0 28px">Frisch geprüft und freigegeben.</p>
+  <% if (hefte.length) { %>
+  <div class="raster"><% hefte.forEach((h) => { %><%- include('partials/heft-kachel', { h }) %><% }) %></div>
+  <% } else { %><p class="gestrichelt">Hier erscheinen bald die ersten Reisehefte.</p><% } %>
+</section>
+
+<section class="breite abschnitt">
+  <div class="gestrichelt reihe" style="justify-content:space-between;background:#F3EAF8;gap:24px">
+    <div style="flex:1 1 420px">
+      <h2 style="font-size:32px">Warst du schon mal irgendwo?</h2>
+      <p class="leise" style="margin-top:10px;font-size:19px">Schreib dein Reiseheft: Orte, Fotos, Tipps und Geschichten. Nach der Prüfung durch unser Admin-Team erscheint es auf der Karte.</p>
+    </div>
+    <a class="knopf dunkel" href="<%= nutzer ? '/heft/neu' : '/registrieren' %>">Reiseheft schreiben</a>
+  </div>
+</section>
+<%- include('partials/fuss') %>

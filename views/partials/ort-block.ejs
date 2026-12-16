@@ -1,0 +1,44 @@
+<% const s = o.schluessel; const p = 'orte[' + s + ']'; %>
+<div class="ort-block" data-ort-block data-schluessel="<%= s %>">
+  <% if (o.id) { %><input type="hidden" name="<%= p %>[id]" value="<%= o.id %>"><% } %>
+  <input type="hidden" name="<%= p %>[lat]" value="<%= o.lat != null ? o.lat : '' %>" data-lat>
+  <input type="hidden" name="<%= p %>[lng]" value="<%= o.lng != null ? o.lng : '' %>" data-lng>
+  <div class="ort-block-kopf">
+    <strong data-ort-titel><%= o.name || 'Neuer Ort' %></strong>
+    <span class="reihe" style="gap:8px">
+      <button type="button" class="knopf klein" data-hoch aria-label="Nach oben">↑</button>
+      <button type="button" class="knopf klein" data-runter aria-label="Nach unten">↓</button>
+      <button type="button" class="knopf klein gefahr" data-entfernen>Entfernen</button>
+    </span>
+  </div>
+  <div class="raster-2">
+    <label class="feld">Name des Ortes<input type="text" name="<%= p %>[name]" value="<%= o.name %>" maxlength="120" placeholder="z. B. Torre de Belém" data-name></label>
+    <label class="feld">Kategorie
+      <select name="<%= p %>[kategorie]" data-kategorie>
+        <% for (const [id, k] of Object.entries(kategorien)) { %><option value="<%= id %>" <%= o.kategorie === id ? 'selected' : '' %>><%= k.label %></option><% } %>
+      </select>
+    </label>
+  </div>
+  <label class="feld">Adresse <span class="hilfe">Tipp: Mit „Suchen“ findest du die Position auf der Karte.</span>
+    <span class="ortsuche"><input type="text" name="<%= p %>[adresse]" value="<%= o.adresse %>" maxlength="200" placeholder="Straße, Ort" data-adresse><button type="button" class="knopf klein" data-adresse-suchen>Suchen</button></span>
+  </label>
+  <ul class="suchtreffer" data-treffer hidden></ul>
+  <div class="reihe" style="justify-content:space-between">
+    <span class="koord" data-koord><%= o.lat != null ? '📍 Position gesetzt (' + Number(o.lat).toFixed(4) + ', ' + Number(o.lng).toFixed(4) + ')' : 'Noch keine Position auf der Karte' %></span>
+    <button type="button" class="knopf klein akzent" data-auf-karte>Auf der Karte wählen</button>
+  </div>
+  <label class="feld">Deine Erfahrung<textarea name="<%= p %>[text]" rows="5" maxlength="6000" placeholder="Was hast du hier erlebt? Was sollte man wissen? Tipps zu Preisen, Öffnungszeiten …"><%= o.text %></textarea></label>
+  <label class="feld">Wann warst du dort? <span class="hilfe">optional</span><input type="text" name="<%= p %>[besucht_am]" value="<%= o.besucht_am || '' %>" maxlength="40" placeholder="z. B. Mai 2026"></label>
+  <% if (o.fotos && o.fotos.length) { %>
+  <div class="vorschau">
+    <% o.fotos.forEach((f) => { %>
+    <figure><img src="<%= u.bild(f.datei) %>" alt="">
+      <label class="checkbox"><input type="checkbox" name="fotos_loeschen" value="<%= f.id %>">löschen</label>
+      <label class="checkbox"><input type="radio" name="titelbild" value="<%= f.id %>" <%= werte.titelbild_id === f.id ? 'checked' : '' %>>Titelbild</label>
+    </figure>
+    <% }) %>
+  </div>
+  <% } %>
+  <label class="foto-upload">📷 Fotos zu diesem Ort <span class="hilfe klein" style="font-weight:400">(JPG, PNG, WebP · bis 6 MB · max. 8)</span><input type="file" name="ort_fotos_<%= s %>" accept="image/jpeg,image/png,image/webp" multiple data-vorschau></label>
+  <div class="vorschau" aria-live="polite"></div>
+</div>

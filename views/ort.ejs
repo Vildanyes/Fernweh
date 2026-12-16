@@ -1,0 +1,101 @@
+<%- include('partials/kopf') %>
+<% const kat = u.KATEGORIEN[ort.kategorie] || u.KATEGORIEN.sonstiges; const sichtbarOeffentlich = ort.status === 'freigegeben' && ort.sichtbarkeit === 'oeffentlich'; %>
+<section class="breite" style="padding-top:12px">
+  <nav aria-label="Brotkrumen" class="leise" style="font-weight:700;display:flex;gap:8px;flex-wrap:wrap">
+    <a href="/#karte">Weltkarte</a><span aria-hidden="true">›</span>
+    <% if (sichtbarOeffentlich) { %><a href="/stadt/<%= ort.stadt_slug %>"><%= ort.stadt %></a><% } else { %><span><%= ort.stadt %></span><% } %>
+    <span aria-hidden="true">›</span><span style="color:var(--tinte)"><%= ort.name %></span>
+  </nav>
+  <div class="reihe" style="margin-top:24px;gap:40px;align-items:flex-start">
+    <div style="flex:1 1 480px;min-width:0">
+      <span class="etikett" style="background:<%= kat.farbe %>"><%= kat.label %></span>
+      <h1 style="margin-top:14px"><%= ort.name %></h1>
+      <p class="leise" style="font-weight:700;margin-top:8px"><%= ort.stadt %>, <%= ort.land %></p>
+      <div class="bewertung-kurz" style="margin-top:16px;font-size:20px"><%- include('partials/sterne', { wert: ort.schnitt, gross: true }) %>
+        <% if (ort.anzahl) { %><span><strong><%= String(ort.schnitt).replace('.', ',') %></strong> · <%= ort.anzahl %> <%= ort.anzahl === 1 ? 'Bewertung' : 'Bewertungen' %></span><% } else { %><span class="leise">Noch keine Bewertung</span><% } %>
+      </div>
+      <% if (ort.adresse) { %><p style="margin-top:14px;font-weight:700">📍 <%= ort.adresse %></p><% } %>
+      <% if (ort.lat != null) { %><p class="klein" style="margin-top:6px"><a href="https://www.openstreetmap.org/?mlat=<%= ort.lat %>&mlon=<%= ort.lng %>#map=17/<%= ort.lat %>/<%= ort.lng %>" target="_blank" rel="noopener">Auf OpenStreetMap öffnen ↗</a></p><% } %>
+      <div class="papier innen" style="margin-top:24px">
+        <p class="klein leise" style="margin-bottom:10px">Aus dem Reiseheft <a href="/heft/<%= ort.heft_id %>#ort-<%= ort.id %>" style="font-weight:800">„<%= ort.heft_titel %>“</a> von <a href="/nutzer/<%= ort.autor_id %>"><%= ort.autor %></a><% if (ort.besucht_am) { %> · besucht: <%= ort.besucht_am %><% } %></p>
+        <div class="fliesstext"><% u.absaetze(ort.text).forEach((a) => { %><p style="font-size:19px"><%= a %></p><% }) %></div>
+      </div>
+    </div>
+    <div style="flex:1 1 380px;min-width:0" class="stapel">
+      <% if (karte.length) { %><%- include('partials/karte', { id: 'ortkarte', punkte: karte, klasse: 'klein', modus: 'einzeln' }) %><% } %>
+      <% if (weitere.length) { %>
+      <div class="gestrichelt" style="padding:22px">
+        <h3 style="font-size:20px;margin-bottom:10px">Mehr aus diesem Reiseheft</h3>
+        <ul style="margin:0;padding-left:20px"><% weitere.forEach((w) => { %><li><a href="/ort/<%= w.id %>"><%= w.name %></a> <span class="leise klein">· <%= (u.KATEGORIEN[w.kategorie] || u.KATEGORIEN.sonstiges).label %></span></li><% }) %></ul>
+      </div>
+      <% } %>
+    </div>
+  </div>
+  <% if (fotos.length) { %><div class="fotostreifen" data-galerie style="margin-top:32px"><% fotos.forEach((f) => { %><a href="<%= u.bild(f.datei) %>"><img src="<%= u.bild(f.datei) %>" alt="Foto: <%= ort.name %>" loading="lazy"></a><% }) %></div><% } %>
+</section>
+
+<section class="breite abschnitt" id="bewertungen">
+  <div class="reihe" style="gap:40px;align-items:flex-start">
+    <div style="flex:1 1 300px;min-width:0" class="stapel">
+      <h2>Bewertungen</h2>
+      <div class="papier innen stapel" style="gap:10px">
+        <% for (let s = 5; s >= 1; s--) { const anteil = ort.anzahl ? Math.round(verteilung[s] / ort.anzahl * 100) : 0; %>
+          <div class="balken"><span><%= s %> <%= s === 1 ? 'Stern' : 'Sterne' %></span><span class="balken-spur" role="img" aria-label="<%= anteil %> Prozent"><span style="width:<%= anteil %>%"></span></span><span><%= verteilung[s] %></span></div>
+        <% } %>
+      </div>
+
+      <div id="bewerten">
+      <% if (darfBewerten) { %>
+        <form method="post" action="/ort/<%= ort.id %>/bewertung" enctype="multipart/form-data" class="papier innen stapel" style="background:#FFFDF9">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <h3><%= eigene ? 'Deine Bewertung ändern' : 'Warst du auch hier?' %></h3>
+          <fieldset class="sterne-wahl" aria-label="Sterne vergeben">
+            <legend class="verborgen">Wie viele Sterne gibst du?</legend>
+            <% for (let s = 5; s >= 1; s--) { %>
+              <input type="radio" id="stern-<%= s %>" name="sterne" value="<%= s %>" <%= eigene && eigene.sterne === s ? 'checked' : '' %> required>
+              <label for="stern-<%= s %>" title="<%= s %> <%= s === 1 ? 'Stern' : 'Sterne' %>"><span class="verborgen"><%= s %> <%= s === 1 ? 'Stern' : 'Sterne' %></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" stroke-linejoin="round"/></svg></label>
+            <% } %>
+          </fieldset>
+          <label class="feld">Dein Kommentar<textarea name="text" rows="4" maxlength="3000" placeholder="Was hat dir gefallen? Was sollte man wissen?"><%= eigene ? eigene.text : '' %></textarea></label>
+          <label class="feld">Wann warst du dort? <span class="hilfe">optional, z. B. „August 2026“</span><input type="text" name="besucht_am" maxlength="40" value="<%= eigene ? eigene.besucht_am : '' %>"></label>
+          <label class="foto-upload">📷 Eigene Fotos (bis zu 4)<input type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple data-vorschau></label>
+          <div class="vorschau" aria-live="polite"></div>
+          <button class="knopf dunkel" type="submit"><%= eigene ? 'Bewertung aktualisieren' : 'Bewertung abschicken' %></button>
+        </form>
+      <% } else if (!nutzer) { %>
+        <div class="gestrichelt"><p><strong>Warst du schon hier?</strong> <a href="/anmelden">Melde dich an</a> oder <a href="/registrieren">registriere dich</a>, um diesen Ort mit Sternen zu bewerten.</p></div>
+      <% } else if (istAutor) { %>
+        <div class="gestrichelt"><p class="leise">Das ist dein eigener Ort – bewerten können ihn andere Reisende.</p></div>
+      <% } else { %>
+        <div class="gestrichelt"><p class="leise">Bewertungen sind möglich, sobald das Reiseheft freigegeben ist.</p></div>
+      <% } %>
+      </div>
+    </div>
+
+    <div style="flex:2 1 520px;min-width:0">
+      <% if (bewertungen.length) { %>
+      <div class="papier innen">
+        <% bewertungen.forEach((b) => { %>
+        <div class="bewertung">
+          <div class="reihe" style="justify-content:space-between">
+            <span class="reihe" style="gap:10px"><span class="avatar" aria-hidden="true"><%= b.autor.charAt(0).toUpperCase() %></span><a href="/nutzer/<%= b.nutzer_id %>" style="font-weight:800"><%= b.autor %></a></span>
+            <span class="leise klein"><%= u.datum(b.erstellt) %><% if (b.besucht_am) { %> · besucht: <%= b.besucht_am %><% } %></span>
+          </div>
+          <%- include('partials/sterne', { wert: b.sterne }) %>
+          <% u.absaetze(b.text).forEach((a) => { %><p><%= a %></p><% }) %>
+          <% if (b.fotos.length) { %><div class="fotostreifen" data-galerie><% b.fotos.forEach((f) => { %><a href="<%= u.bild(f.datei) %>"><img src="<%= u.bild(f.datei) %>" alt="Foto von <%= b.autor %>" loading="lazy"></a><% }) %></div><% } %>
+          <% if (nutzer && (nutzer.id === b.nutzer_id || nutzer.rolle === 'admin')) { %>
+          <form method="post" action="/bewertung/<%= b.id %>/loeschen" class="inline" data-bestaetigen="Diese Bewertung löschen?">
+            <input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-knopf klein" type="submit">Bewertung löschen</button>
+          </form>
+          <% } %>
+        </div>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <p class="gestrichelt">Noch keine Bewertungen. Sei die erste Person, die diesen Ort bewertet!</p>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('partials/fuss') %>
