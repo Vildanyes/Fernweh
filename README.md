@@ -112,6 +112,10 @@ Die Daten kommen dabei trotzdem aus dem Supabase-Projekt aus `js/config.js`.
 
 Die Tests dazu liegen in `supabase/tests/` (laufen gegen eine lokale PostgreSQL-Datenbank).
 
+## KI-Unterstützung
+
+Bei der Entwicklung dieses Projekts wurde Claude (Anthropic) als KI-Assistent eingesetzt, unter anderem für Programmcode, Datenbankschema, Tests und diese Anleitung. Idee, Konzept und Mockups stammen von mir; die Ergebnisse habe ich geprüft und verantworte sie.
+
 ## Lizenzen
 
 Leaflet (BSD-2-Clause) und supabase-js (MIT) liegen mit ihren Lizenzen in `vendor/`. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).
