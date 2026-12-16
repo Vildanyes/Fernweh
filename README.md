@@ -61,14 +61,14 @@ Dieser Schlüssel ist öffentlich und darf auf GitHub stehen – die Sicherheit 
 ### 3. GitHub Pages einschalten
 
 1. Im Repository **Settings → Pages** → Source: **Deploy from a branch**, Branch `main`, Ordner `/ (root)` → Save.
-2. Nach 1–2 Minuten ist die Seite unter `https://<benutzername>.github.io/fernweh/` erreichbar.
+2. Nach 1–2 Minuten steht oben auf derselben Seite die Adresse, z. B. `https://<benutzername>.github.io/Fernweh/`.
 
 Hinweis: GitHub Pages für **private** Repositories gibt es nur mit GitHub Pro (für Studierende kostenlos im GitHub Student Developer Pack). Sonst das Repository auf **public** stellen.
 
 ### 4. Anmelde-Links auf die Website zeigen lassen
 
 In Supabase unter **Authentication → URL Configuration**:
-- **Site URL**: `https://<benutzername>.github.io/fernweh/`
+- **Site URL**: die Adresse aus GitHub Pages, z. B. `https://<benutzername>.github.io/Fernweh/`
 - **Redirect URLs**: dieselbe Adresse hinzufügen (und für lokale Tests z. B. `http://localhost:8000/`)
 
 Sonst führen die Links in den Bestätigungs- und Passwort-E-Mails ins Leere. Für Tests kann man unter **Authentication → Sign In / Providers → Email** „Confirm email“ ausschalten, dann ist man nach der Registrierung sofort angemeldet.
